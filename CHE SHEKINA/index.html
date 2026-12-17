@@ -1,0 +1,78 @@
+<!DOCTYPE html> 
+<html lang="en"> 
+    <head>
+<meta charset="UTF-8" />
+ <meta name="viewport"content="width=device-width, initial-scale=1.0" />
+<title>dbaops-monitor Dashboard</title>
+ <style>
+body { font-family: Arial, sans-serif;
+margin: 2rem; background: #f8fafc; color:#0f172a; }
+.meta { margin-bottom: Irem; padding:
+0.75rem 1rem; background: #fff; border: 1px solid #cbd5el ; border-radius: 6px; }
+table { width: 100%; border-collapse:
+collapse; background: #fff; }
+th, td { padding: 0.6rem 0.8rem; border:
+1px solid #cbdel; text-align: left; } th { background: #e2e8£0; }
+•status-OK { color: #15803d; font-weight: bold; }
+•status-WARN { color: #b45309; font-weight: bold; }
+•status-CRITICAL { color: #b91c1c; font-weight: bold; } </style>
+</head>
+ <body>
+<h1>Automated DBA Monitoring
+Dashboard</h1>
+<div class="meta" id="health-summary">Loading /health...</div>
+<table>
+<thead> 
+    <tr>
+<th>Check</th> <th>Target</th> <th>Status</th> <th>Severity</th> <th>Value</th> <th>Message</th> ‹th>Taken At</th>
+< tr>
+</thead>
+<body id="checks-body">
+<tr><td colspan="7">Loading...</
+td>
+</tr>
+</tbody> 
+<table>
+<script>
+async function refreshHealth() {
+const summaryEl =
+document.getElementById ( "health-summary");
+const tbody =
+document.getElementById( "checks-body");
+try {
+const res = await fetch(" /health");
+const data = await res.json ();
+summaryEl.textContent =
+'API: ${data.status.toUpperCase ()}
+Pool (${data.pool.pool class}):
+†
+size=${data.pool.pool size},
+checked in=${data.pool.checked in}, checked out=${data.pool.checked_out}, overflow=${data.pool.overflow}";
+if (!data.recent checks
+data.recent checks.length === 0) {
+tbody.innerHTML = '<tr><td
+colspan="7">No check results yet.</td></ tr>
+;
+return;
+}
+tbody. innerHTML =
+data.recent_checks.map ( (c) => "
+<tr>
+<td>${c.name}</td> <td>${c.target}</td>
+<td class ="status-${c.status} ">$
+{c.status}</td> <td>${c.severity}</td>
+std>${c.value ?? "" 
+</td> <td>${c.message ?? ""</td> <td>${c.taken at}</td>
+< tr>
+)
+.join ("");
+} catch (err) {
+summaryEl.textContent = 'Error'
+fetching /health: ${err}
+}
+}
+refreshHealth ();
+setInterval (refreshHealth, 30000);
+</script> 
+</body> 
+</html>
